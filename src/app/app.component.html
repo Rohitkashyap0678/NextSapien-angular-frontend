@@ -1,0 +1,127 @@
+<!-- Main application container -->
+<div class="app-container" [class.dark-theme]="isDarkTheme">
+  
+  <!-- Loading overlay -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <!-- Sidenav container -->
+  <mat-sidenav-container class="sidenav-container" [class.mobile]="isMobile">
+    
+    <!-- Side navigation -->
+    <mat-sidenav
+      #sidenav
+      class="sidenav"
+      [mode]="isMobile ? 'over' : 'side'"
+      [opened]="!isMobile"
+      [fixedInViewport]="isMobile"
+      [fixedTopGap]="0"
+      [fixedBottomGap]="0">
+      
+      <!-- Sidenav header -->
+      <div class="sidenav-header">
+        <div class="app-logo">
+          <mat-icon class="logo-icon">compare_arrows</mat-icon>
+          <span class="logo-text">{{ title }}</span>
+        </div>
+        
+        <!-- User profile section (if authenticated) -->
+        <div class="user-profile" *ngIf="isAuthenticated && currentUser">
+          <div class="avatar-container">
+            <img 
+              [src]="getUserAvatarUrl()" 
+              [alt]="getUserDisplayName()"
+              class="user-avatar"
+              (error)="onImageError($event)">
+            <div class="status-indicator online"></div>
+          </div>
+          <div class="user-info">
+            <div class="user-name">{{ getUserDisplayName() }}</div>
+            <div class="user-email">{{ currentUser?.email }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation menu -->
+      <mat-nav-list class="nav-list">
+        <ng-container *ngFor="let item of menuItems">
+          <mat-list-item 
+            *ngIf="shouldShowMenuItem(item)"
+            class="nav-item"
+            [class.active]="isRouteActive(item.route)"
+            (click)="navigateTo(item.route)">
+            
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label }}</span>
+            
+            <!-- Active indicator -->
+            <div class="active-indicator" *ngIf="isRouteActive(item.route)"></div>
+          </mat-list-item>
+        </ng-container>
+
+        <!-- Divider -->
+        <mat-divider *ngIf="isAuthenticated"></mat-divider>
+
+        <!-- Theme toggle -->
+        <mat-list-item class="nav-item theme-toggle" (click)="toggleTheme()">
+          <mat-icon matListItemIcon>
+            {{ isDarkTheme ? 'light_mode' : 'dark_mode' }}
+          </mat-icon>
+          <span matListItemTitle>
+            {{ isDarkTheme ? 'Light Mode' : 'Dark Mode' }}
+          </span>
+        </mat-list-item>
+
+        <!-- Logout -->
+        <mat-list-item 
+          *ngIf="isAuthenticated" 
+          class="nav-item logout"
+          (click)="logout()">
+          <mat-icon matListItemIcon>logout</mat-icon>
+          <span matListItemTitle>Logout</span>
+        </mat-list-item>
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <!-- Main content area -->
+    <mat-sidenav-content class="main-content">
+      
+      <!-- Top toolbar (mobile only) -->
+      <mat-toolbar class="mobile-toolbar" *ngIf="isMobile">
+        <button 
+          mat-icon-button 
+          class="menu-button"
+          (click)="toggleSidenav()"
+          aria-label="Toggle navigation">
+          <mat-icon>menu</mat-icon>
+        </button>
+        
+        <span class="toolbar-title">{{ title }}</span>
+        
+        <!-- User avatar (mobile) -->
+        <div class="mobile-user-avatar" *ngIf="isAuthenticated && currentUser">
+          <img 
+            [src]="getUserAvatarUrl()" 
+            [alt]="getUserDisplayName()"
+            class="avatar-small"
+            (error)="onImageError($event)">
+        </div>
+      </mat-toolbar>
+
+      <!-- Router outlet for page content -->
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>
+
+<!-- Global spinner for loading states -->
+<ngx-spinner 
+  bdColor="rgba(0,0,0,0.7)" 
+  size="medium" 
+  color="#7c4dff" 
+  type="ball-scale-multiple">
+  <p style="color: white; margin-top: 20px;">Loading...</p>
+</ngx-spinner> 
